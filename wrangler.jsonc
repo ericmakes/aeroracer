@@ -1,6 +1,6 @@
 {
-  // Cloudflare publishes the built game in ./site as static files.
+  // Cloudflare runs "npm run build:web" on every push to main, then publishes ./dist-web as static files.
   "name": "aeroracer",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./site" }
+  "assets": { "directory": "./dist-web" }
 }

@@ -5,7 +5,7 @@ A browser racer for desktop and phone. Play: https://aeroracer.netlify.app
 ## Layout
 
 1. `src/`, `index.html`, `package.json`, `vite*.config.js`: the game's source. `npm install`, then `npm run build:web` (hosted build, into `dist-web/`) or `npm run build` (one self-contained `dist/index.html`).
-2. `site/`: the built game that is published. `wrangler.jsonc` tells Cloudflare to publish this folder.
+2. Publishing: every push to `main` is built and published by Cloudflare (`npm run build:web`, then the `dist-web/` folder; see `wrangler.jsonc`). `site/` is a copy of the 15 December build.
 3. `source-2026-11-16/`: the last hand-written source snapshot (16 November 2026), kept as the map for restoring file layout, names and comments.
 4. `tools/recovery/`: how `src/game.js` was rebuilt from the published build on 16 December 2026, and the proof that it builds the same game.
 
