@@ -1,10 +1,10 @@
 export const at = 0;
 const Eh = Math.PI * 2;
-const ir = Math.PI / 180;
+const D2R = Math.PI / 180;
 const Vr = (i, e, t) => ((t = Math.min(1, Math.max(0, (t - i) / (e - i)))), t * t * (3 - 2 * t));
 const qx = (i) => ((i %= Eh), i < 0 ? i + Eh : i);
 const Xx = (i) => ((i = qx(i)), i > Math.PI ? i - Eh : i);
-function keyed(keys) {
+export function keyed(keys) {
   return (e) => {
     e = ((e % 360) + 360) % 360;
     for (let s = 0; s < keys.length; s++) {
@@ -19,12 +19,12 @@ function keyed(keys) {
     return t[1] + (n[1] - t[1]) * Vr(t[0] - 360, n[0], e);
   };
 }
-const chicane = (deg, e, amp, freq, sig) => {
+export const chicane = (deg, e, amp, freq, sig) => {
   let a = deg - e;
-  return (a > 180 && (a -= 360), a < -180 && (a += 360), amp * Math.exp(-(a / sig) * (a / sig)) * Math.sin(freq * a * ir));
+  return (a > 180 && (a -= 360), a < -180 && (a += 360), amp * Math.exp(-(a / sig) * (a / sig)) * Math.sin(freq * a * D2R));
 };
-function rMaster(deg) {
-  const e = deg * ir;
+export function rMaster(deg) {
+  const e = deg * D2R;
   return (
     760 +
     120 * Math.sin(2 * e + 0.6) +
@@ -35,7 +35,7 @@ function rMaster(deg) {
     chicane(deg, 318, 28, 16, 12)
   );
 }
-const yMaster = keyed([
+export const yMaster = keyed([
   [0, 34],
   [30, 44],
   [62, 40],
@@ -51,7 +51,7 @@ const yMaster = keyed([
   [292, 10],
   [330, 26],
 ]);
-const wMaster = keyed([
+export const wMaster = keyed([
   [0, 24],
   [45, 19],
   [80, 23],
@@ -64,11 +64,11 @@ const wMaster = keyed([
   [290, 24],
   [330, 22],
 ]);
-function rInner(deg) {
-  const e = deg * ir;
+export function rInner(deg) {
+  const e = deg * D2R;
   return 330 + 30 * Math.sin(3 * e + 0.4) + chicane(deg, 20, 20, 13, 18) + chicane(deg, 250, 18, 14, 16);
 }
-const yInner = keyed([
+export const yInner = keyed([
   [0, 0.6],
   [40, 0.6],
   [70, 7],
@@ -79,14 +79,14 @@ const yInner = keyed([
   [285, -12],
   [312, 0.6],
 ]);
-const wInner = keyed([
+export const wInner = keyed([
   [0, 30],
   [70, 22],
   [150, 30],
   [240, 20],
   [312, 28],
 ]);
-function masterWeight(i, b, bl) {
+export function masterWeight(i, b, bl) {
   return (n) => {
     let s = (((n - i) % 360) + 360) % 360;
     const a = (((b - i) % 360) + 360) % 360;
@@ -97,7 +97,7 @@ function masterWeight(i, b, bl) {
   };
 }
 function Qx(i) {
-  const e = i * ir;
+  const e = i * D2R;
   return 540 + 70 * Math.sin(2 * e - 0.4) + 38 * Math.sin(3 * e + 0.9) + chicane(i, 76, 24, 14, 13) + chicane(i, 232, 26, 13, 14);
 }
 const ev = keyed([
@@ -127,24 +127,24 @@ const tv = keyed([
   [286, 22],
   [338, 28],
 ]);
-const na =
+export const lobes =
   (i, e, t, n, s, a = []) =>
   (r) => {
-    const o = r * ir;
+    const o = r * D2R;
     let l = i + e * Math.sin(2 * o + t) + n * Math.sin(3 * o + s);
     for (const c of a) l += chicane(r, c[0], c[1], c[2], c[3]);
     return l;
   };
 const nv = (i, e, t = 22) => ({
-  r: na(i, i * 0.07, 0.6, i * 0.04, 2.1),
+  r: lobes(i, i * 0.07, 0.6, i * 0.04, 2.1),
   y: () => e,
   w: () => t,
 });
-const Lr = (off, e) => ({
+export const beside = (off, e) => ({
   off,
   y: e,
 });
-const iv = {
+export const BIOME_MAPS = {
   highland: {
     id: "highland",
     name: "Redwall Circuit",
@@ -153,7 +153,7 @@ const iv = {
     laps: 3,
     group: "highland",
     course: {
-      r: na(520, 56, 0.7, 18, -0.5, [
+      r: lobes(520, 56, 0.7, 18, -0.5, [
         [60, 10, 9, 18],
         [205, 24, 14, 13],
         [310, 9, 9, 18],
@@ -184,7 +184,7 @@ const iv = {
     laps: 3,
     group: "dunes",
     course: {
-      r: na(520, 80, -0.2, 30, 1.1, [
+      r: lobes(520, 80, -0.2, 30, 1.1, [
         [95, 22, 12, 15],
         [250, 24, 13, 14],
       ]),
@@ -213,7 +213,7 @@ const iv = {
     laps: 3,
     group: "lagoon",
     course: {
-      r: na(430, 56, 1.3, 30, 0.2, [
+      r: lobes(430, 56, 1.3, 30, 0.2, [
         [40, 20, 13, 15],
         [170, 22, 14, 14],
         [290, 20, 13, 15],
@@ -225,7 +225,7 @@ const iv = {
         [240, 34],
       ]),
     },
-    scenery: [Lr(92, 34), Lr(-92, 30)],
+    scenery: [beside(92, 34), beside(-92, 30)],
   },
   abyss: {
     id: "abyss",
@@ -236,7 +236,7 @@ const iv = {
     group: "abyss",
     submerge: true,
     course: {
-      r: na(440, 60, -0.9, 32, 0.8, [
+      r: lobes(440, 60, -0.9, 32, 0.8, [
         [70, 22, 13, 14],
         [200, 24, 14, 14],
         [320, 20, 13, 15],
@@ -257,7 +257,7 @@ const iv = {
         [310, 22],
       ]),
     },
-    scenery: [Lr(84, 30), Lr(-84, 26)],
+    scenery: [beside(84, 30), beside(-84, 26)],
   },
   shelf: {
     id: "shelf",
@@ -268,7 +268,7 @@ const iv = {
     biome: "ice",
     group: "shelf",
     course: {
-      r: na(520, 70, -0.4, 36, 0.9, [
+      r: lobes(520, 70, -0.4, 36, 0.9, [
         [76, 24, 14, 13],
         [232, 26, 13, 14],
       ]),
@@ -296,7 +296,7 @@ const iv = {
     biome: "ice",
     group: "leads",
     course: {
-      r: na(450, 60, 0.5, 30, -1, [
+      r: lobes(450, 60, 0.5, 30, -1, [
         [50, 20, 13, 15],
         [190, 22, 14, 14],
         [300, 20, 13, 15],
@@ -308,7 +308,7 @@ const iv = {
         [240, 34],
       ]),
     },
-    scenery: [Lr(88, 8), Lr(-88, 8)],
+    scenery: [beside(88, 8), beside(-88, 8)],
   },
   keels: {
     id: "keels",
@@ -320,7 +320,7 @@ const iv = {
     group: "keels",
     submerge: true,
     course: {
-      r: na(450, 58, -0.2, 30, 1.4, [
+      r: lobes(450, 58, -0.2, 30, 1.4, [
         [80, 22, 13, 14],
         [215, 24, 14, 14],
         [325, 20, 13, 15],
@@ -384,8 +384,8 @@ export const CIRCUITS = {
     },
   },
 };
-Object.assign(CIRCUITS, iv);
-export const ec = Object.keys(CIRCUITS);
+Object.assign(CIRCUITS, BIOME_MAPS);
+export const CIRCUIT_IDS = Object.keys(CIRCUITS);
 const Yf = 1.3;
 const Kf = 1.3;
 function sv(i, e) {
@@ -409,7 +409,7 @@ const G2 = /* @__PURE__ */ new Map();
 export function buildTrack(i, reverse = false) {
   const key = i + (reverse ? ":r" : "");
   if (G2.has(key)) return G2.get(key);
-  const n = CIRCUITS[i] || Ch[i],
+  const n = CIRCUITS[i] || CIRCUITS_SCENERY[i],
     s = 7200,
     a = [],
     r = [],
@@ -419,7 +419,7 @@ export function buildTrack(i, reverse = false) {
     const U = L / s,
       O = n.start + (reverse ? -360 * U : 360 * U),
       V = sv(n, O);
-    (a.push(V.r * Math.cos(O * ir)), r.push(-V.r * Math.sin(O * ir)), o.push(V.y), l.push(V.width));
+    (a.push(V.r * Math.cos(O * D2R)), r.push(-V.r * Math.sin(O * D2R)), o.push(V.y), l.push(V.width));
   }
   const c = [0];
   for (let L = 1; L <= s; L++) c.push(c[L - 1] + Math.hypot(a[L] - a[L - 1], r[L] - r[L - 1]));
@@ -683,16 +683,16 @@ export function buildTrack(i, reverse = false) {
   }
   return (G2.set(key, y), y);
 }
-export function rv(group = "island") {
+export function allRoutes(group = "island") {
   const e = [];
-  for (const t of ec) {
+  for (const t of CIRCUIT_IDS) {
     const n = CIRCUITS[t];
     (n.group || n.biome || "island") === group &&
       (e.push(buildTrack(t)),
       (n.scenery || []).forEach((s, a) => {
         const r = t + "~" + a;
-        (Ch[r] ||
-          (Ch[r] = {
+        (CIRCUITS_SCENERY[r] ||
+          (CIRCUITS_SCENERY[r] = {
             id: r,
             name: r,
             blurb: "",
@@ -714,4 +714,4 @@ export function rv(group = "island") {
   }
   return e;
 }
-const Ch = {};
+export const CIRCUITS_SCENERY = {};

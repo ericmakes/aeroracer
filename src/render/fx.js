@@ -52,7 +52,7 @@ function c_() {
     new CanvasTexture(i)
   );
 }
-function spriteTex(soft) {
+export function spriteTex(soft) {
   const e = document.createElement("canvas");
   e.width = e.height = 64;
   const t = e.getContext("2d"),
@@ -66,7 +66,7 @@ function spriteTex(soft) {
     new CanvasTexture(e)
   );
 }
-class Pool {
+export class Pool {
   constructor(max, t, n = null) {
     ((this.max = max),
       (this.n = 0),
@@ -1401,7 +1401,7 @@ export function makeFx(scene) {
 }
 let nl = null;
 let Xo = null;
-function streakTex() {
+export function streakTex() {
   if (nl) return nl;
   const i = document.createElement("canvas");
   ((i.width = 64), (i.height = 8));

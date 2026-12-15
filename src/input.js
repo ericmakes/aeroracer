@@ -151,7 +151,7 @@ export const ACTIONS = [
   ["ability2", "Second ability"],
   ["pause", "Pause"],
 ];
-const DEFAULT_BIND = {
+export const DEFAULT_BIND = {
   throttle: {
     b: 7,
   },
@@ -254,7 +254,7 @@ export const padLabel = (p) =>
 function uS(i) {
   return Bs[i.id] || DEFAULT_BIND;
 }
-function read(pad, e) {
+export function read(pad, e) {
   if (!e) return 0;
   if (e.b != null) {
     const t = pad.buttons[e.b];
@@ -312,7 +312,7 @@ export function devices(nPlayers) {
 export function deviceText(dev) {
   return dev.pad ? padLabel(dev.pad) : dev.kb.length === 2 ? "Keyboard (WASD or arrows)" : dev.kb[0] === 0 ? "Keyboard (WASD)" : "Keyboard (arrows)";
 }
-const pS = [{}, {}];
+export const edge = [{}, {}];
 export function readPlayer(i, dev, out = noInput()) {
   let n = 0,
     s = 0,
@@ -374,7 +374,7 @@ export function readPlayer(i, dev, out = noInput()) {
     (f ||= Dt.jump),
     (d ||= Dt.ability),
     (u ||= Dt.pause));
-  const b = pS[i];
+  const b = edge[i];
   return (
     (out.steer = Math.max(-1, Math.min(1, n))),
     (out.throttle = s),

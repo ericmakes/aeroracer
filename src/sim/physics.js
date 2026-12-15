@@ -86,7 +86,7 @@ export function makeRacer(i, stats, opts = {}) {
   };
 }
 export const forwardSpeed = (r) => r.vt * Math.cos(r.yaw) + r.vn * Math.sin(r.yaw);
-function wreck(r, time, cause) {
+export function wreck(r, time, cause) {
   r.wrecked > 0 ||
     r.invuln > 0 ||
     ((r.vt0 = r.vt),
@@ -103,7 +103,7 @@ function wreck(r, time, cause) {
       by: time - r.lastHitT < 3 ? r.lastHitBy : -1,
     }));
 }
-const Cs = 0.86;
+export const FORGIVE = 0.86;
 const Jf = 9.5;
 const hv = 24;
 export const Ji = {
@@ -182,7 +182,7 @@ export const uo = {
   },
 };
 export const Qf = Object.keys(uo);
-function nearMiss(r) {
+export function nearMiss(r) {
   ((r.nears = (r.nears || 0) + 1),
     (r.nearCd = 1.6),
     (r.surge = Math.min(1, r.surge + 0.12)),
@@ -469,7 +469,7 @@ export function stepRacer(i, track, dt, time) {
     (S > track.length / 2 && (S -= track.length), S < -track.length / 2 && (S += track.length));
     const y = i.d - T.d;
     if (T.type === "kelp") Math.abs(S) < 9 && Math.abs(y) < T.r && (i.inKelp = true);
-    else if (!(Math.abs(S) < (T.r + s.len / 2) * Cs && Math.abs(y) < (T.r + s.w / 2) * Cs))
+    else if (!(Math.abs(S) < (T.r + s.len / 2) * FORGIVE && Math.abs(y) < (T.r + s.w / 2) * FORGIVE))
       Math.abs(S) < 2.5 && Math.abs(y) < T.r + s.w / 2 + 1.2 && i.vt > 45 && i.nearCd <= 0 && nearMiss(i);
     else if (i.invuln <= 0) {
       const power = Math.max(0, i.vt);
@@ -538,7 +538,7 @@ export function damage(r, amount, time, n) {
 }
 export const O4 = (i) => Math.min(9, 4 + Math.max(0, i) * 0.07);
 const fv = (i, e) => i.biome !== "ice" && i.zone(e) === "land" && i.elev(e) > 16;
-function wall(r, track, time, n) {
+export function wall(r, track, time, n) {
   const s = track.width(r.s) / 2 - r.stats.w / 2 + (r.stats.cls === "amphib" ? track.dive(r.s) : 0);
   if (Math.abs(r.d) <= s) return;
   const a = r.d > 0 ? 1 : -1;
@@ -641,8 +641,8 @@ export function collide(racers, track, time, ghost = false) {
           (c > 0 ? l : r).vt > 40 && (M.drafting = true);
         }
         if (ghost || r.finished || l.finished || r.invuln > 0 || l.invuln > 0 || !!r.sub != !!l.sub) continue;
-        const u = ((r.stats.len + l.stats.len) / 2) * Cs,
-          f = ((r.stats.w + l.stats.w) / 2) * Cs,
+        const u = ((r.stats.len + l.stats.len) / 2) * FORGIVE,
+          f = ((r.stats.w + l.stats.w) / 2) * FORGIVE,
           d = u - Math.abs(c),
           m = f - Math.abs(h);
         if (d > 0 && m <= 0 && m > -1.1 && Math.abs(r.vt - l.vt) > 5) {
@@ -719,8 +719,8 @@ export function pv(i, e, t) {
           for (const l of o) {
             if (i[l]) continue;
             const c = t.buoys[l];
-            Math.abs(n.s - c.s) < (n.stats.len / 2) * Cs + 0.5 &&
-              Math.abs(n.d - c.d) < (n.stats.w / 2) * Cs + 0.55 &&
+            Math.abs(n.s - c.s) < (n.stats.len / 2) * FORGIVE + 0.5 &&
+              Math.abs(n.d - c.d) < (n.stats.w / 2) * FORGIVE + 0.55 &&
               ((i[l] = 1),
               n.events.push({
                 type: "buoy",
@@ -828,7 +828,7 @@ export function gv(i, e, t, n, s) {
       (c > a / 2 && (c -= a), c < -a / 2 && (c += a));
       const h = l.d - r.d,
         u = l.ramT > 0 ? 1.6 : 0;
-      if (!(Math.abs(c) > (r.r + l.stats.len / 2) * Cs || Math.abs(h) > (r.r + l.stats.w / 2) * Cs + u)) {
+      if (!(Math.abs(c) > (r.r + l.stats.len / 2) * FORGIVE || Math.abs(h) > (r.r + l.stats.w / 2) * FORGIVE + u)) {
         if (l.ramT > 0) {
           ((r.away = 14),
             (l.surge = Math.min(1, l.surge + 0.25)),
@@ -850,7 +850,7 @@ export function gv(i, e, t, n, s) {
             }));
           continue;
         }
-        if (!(Math.abs(h) > (r.r + l.stats.w / 2) * Cs || l.invuln > 0)) {
+        if (!(Math.abs(h) > (r.r + l.stats.w / 2) * FORGIVE || l.invuln > 0)) {
           if (r.type === "maw") {
             if (s - (r.hitT[l.id] || -9) < 2.5) continue;
             ((r.hitT[l.id] = s),

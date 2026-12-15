@@ -1,5 +1,5 @@
 const Rp = "tidebreak_save_v1";
-const defaults = () => ({
+export const defaults = () => ({
   marks: 0,
   unlocked: ["kestrel", "petrel", "meridian", "sunder", "pike"],
   best: {},

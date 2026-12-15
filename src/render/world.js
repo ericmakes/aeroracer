@@ -62,7 +62,7 @@ import {
 } from "three";
 import { mergeGeometries, mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { RGBELoader } from "three/examples/jsm/loaders/RGBELoader.js";
-import { at, rv } from "../sim/track.js";
+import { at, allRoutes } from "../sim/track.js";
 import { ks, Ls, Iv, Dv, zv, Uv } from "./reef.js";
 import { GLTFLoader } from "./gltf.js";
 import wy from "../assets/cliff_d.webp?url";
@@ -471,11 +471,11 @@ export async function Sw() {
     le.lo && (le.loLow = le.lo),
     await new Promise((_) => setTimeout(_, 120)));
 }
-function hash(x, y) {
+export function hash(x, y) {
   let t = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263);
   return ((t = Math.imul(t ^ (t >>> 13), 1274126177)), ((t ^ (t >>> 16)) >>> 0) / 4294967296);
 }
-function vnoise(x, y) {
+export function vnoise(x, y) {
   const t = Math.floor(x),
     n = Math.floor(y),
     s = x - t,
@@ -491,7 +491,7 @@ function fbm(x, y, o = 4) {
   for (let r = 0; r < o; r++) ((n += s * vnoise(x * a, y * a)), (a *= 2.03), (s *= 0.5));
   return n;
 }
-const bedOf = (y) => (y >= 2.5 ? y : y >= 0.8 ? Kt(-6, 2.5, (y - 0.8) / 1.7) : Math.min(y, -6));
+export const bedOf = (y) => (y >= 2.5 ? y : y >= 0.8 ? Kt(-6, 2.5, (y - 0.8) / 1.7) : Math.min(y, -6));
 let ea = null;
 function Q4() {
   if (ea || !le.csandD || !le.csandD.image || typeof document > "u") return ea || le.csandD;
@@ -516,11 +516,11 @@ function Q4() {
 let cn = "island";
 let bn = "island";
 const Z1 = {};
-function terrainData() {
+export function terrainData() {
   if (Z1[cn]) return Z1[cn];
   const i = bn === "ice",
     e = [];
-  for (const p of rv(cn)) for (let x = 0; x < p.n; x += 4) e.push(p.X[x], p.Z[x], bedOf(p.Y[x]), p.W[x]);
+  for (const p of allRoutes(cn)) for (let x = 0; x < p.n; x += 4) e.push(p.X[x], p.Z[x], bedOf(p.Y[x]), p.W[x]);
   const t = 512,
     SIZE = 3e3,
     half = SIZE / 2,
@@ -658,7 +658,7 @@ function terrainData() {
     Z1[cn]
   );
 }
-function terrainHeight(i, z) {
+export function terrainHeight(i, z) {
   const { H: t, N: n, step, half, fine } = terrainData(),
     o = Math.min(n - 1.001, Math.max(0, (i + half) / step)),
     l = Math.min(n - 1.001, Math.max(0, (z + half) / step)),
@@ -680,13 +680,13 @@ function terrainHeight(i, z) {
   }
   return Kt(Kt(t[h * n + c], t[h * n + c + 1], u), Kt(t[(h + 1) * n + c], t[(h + 1) * n + c + 1], u), f);
 }
-function canvasTex(size, draw, repeat = 1) {
+export function canvasTex(size, draw, repeat = 1) {
   const n = document.createElement("canvas");
   ((n.width = n.height = size), draw(n.getContext("2d"), size));
   const s = new CanvasTexture(n);
   return ((s.wrapS = s.wrapT = RepeatWrapping), s.repeat.set(repeat, repeat), (s.anisotropy = 8), (s.colorSpace = SRGBColorSpace), s);
 }
-function grainTex() {
+export function grainTex() {
   return canvasTex(512, (i, e) => {
     const t = i.createImageData(e, e);
     for (let n = 0; n < e; n++)
@@ -701,7 +701,7 @@ function grainTex() {
   });
 }
 let Ia = null;
-function rockNormalTex() {
+export function rockNormalTex() {
   if (Ia) return Ia;
   const i = 512,
     e = new Float32Array(i * i),
@@ -746,7 +746,7 @@ function rockNormalTex() {
     }
   return (s.putImageData(a, 0, 0), (Ia = new CanvasTexture(n)), (Ia.wrapS = Ia.wrapT = RepeatWrapping), (Ia.anisotropy = 8), Ia);
 }
-function roadTex() {
+export function roadTex() {
   return canvasTex(2048, (i, e) => {
     const t = e / 512;
     ((i.fillStyle = "#6a6f77"), i.fillRect(0, 0, e, e));
@@ -785,7 +785,7 @@ function roadTex() {
   });
 }
 let Rw = null;
-function panelTex() {
+export function panelTex() {
   return (Rw ||= canvasTex(256, (i, e) => {
     ((i.fillStyle = "#8a8d92"), i.fillRect(0, 0, e, e));
     for (let t = 0; t < 2500; t++) {
@@ -804,7 +804,7 @@ function panelTex() {
   }));
 }
 let Vo = null;
-function roadBump() {
+export function roadBump() {
   return (
     Vo ||
     ((Vo = canvasTex(1024, (i, e) => {
@@ -824,7 +824,7 @@ function roadBump() {
     Vo)
   );
 }
-function chevronTex() {
+export function chevronTex() {
   return canvasTex(128, (e, t) => {
     (e.clearRect(0, 0, t, t), (e.strokeStyle = "#fff"), (e.lineWidth = 16), (e.lineJoin = "miter"));
     for (let n = 0; n < 3; n++) {
@@ -844,7 +844,7 @@ float tbCaustic(vec2 p, float t){
   }
   return c * 0.55;
 }`;
-function addCaustics(mat, uniforms, strength = 1, triplanar = false) {
+export function addCaustics(mat, uniforms, strength = 1, triplanar = false) {
   const s = bn;
   return (
     (mat.onBeforeCompile = (a) => {
@@ -1295,7 +1295,7 @@ function Iw(i) {
   return p;
 }
 const Z2 = {};
-function depthTexture() {
+export function depthTexture() {
   if (Z2[cn]) return Z2[cn];
   const { depth, N: e } = terrainData(),
     t = (Z2[cn] = new DataTexture(depth, e, e, RedFormat, UnsignedByteType));
@@ -1538,7 +1538,7 @@ function zw(i) {
     o = new Mesh(a, r);
   return ((o.position.y = at), (o.renderOrder = 5), (o.frustumCulled = false), o);
 }
-function buildRoad(track, uniforms) {
+export function buildRoad(track, uniforms) {
   const t = track.n,
     n = new Float32Array((t + 1) * 2 * 3),
     s = new Float32Array((t + 1) * 2 * 2),
@@ -1662,7 +1662,7 @@ float tbWet;`,
   const f = new Mesh(c, u);
   return ((f.renderOrder = 1), (f.receiveShadow = true), (f.userData.road = true), f);
 }
-function buildBarriers(i, e) {
+export function buildBarriers(i, e) {
   const t = new Group(),
     n = i.n,
     s = 1.25,
@@ -1797,7 +1797,7 @@ function buildBarriers(i, e) {
   }
   return t;
 }
-function rockGeo(seed) {
+export function rockGeo(seed) {
   const e = mergeVertices(new IcosahedronGeometry(1, 3)),
     t = e.attributes.position;
   for (let n = 0; n < t.count; n++) {
@@ -1809,7 +1809,7 @@ function rockGeo(seed) {
   }
   return (e.computeVertexNormals(), e);
 }
-function spireGeo(seed) {
+export function spireGeo(seed) {
   const n = new CylinderGeometry(1, 1, 1, 18, 30),
     s = n.attributes.position,
     a = new Float32Array(s.count * 3),
@@ -2140,7 +2140,7 @@ function md() {
   }
   return ((Wo = new CanvasTexture(i)), (Wo.colorSpace = SRGBColorSpace), Wo);
 }
-function buildScenery(track, uniforms) {
+export function buildScenery(track, uniforms) {
   const t = new Group();
   let n = 99;
   const s = () => ((n = (n * 1664525 + 1013904223) >>> 0), n / 4294967296),
@@ -4522,7 +4522,7 @@ attribute vec3 aSwim;`,
   }
   return t;
 }
-function buildSky(i, value = new Vector3(0.5, 0.4, 0.36)) {
+export function buildSky(i, value = new Vector3(0.5, 0.4, 0.36)) {
   const t = new ShaderMaterial({
       side: BackSide,
       depthWrite: false,

@@ -1,4 +1,4 @@
-import { CLASSES, VEHICLES, UPGRADES, Ou, Gc, PARTS, lv, emptyLoadout } from "./vehicles.js";
+import { CLASSES, VEHICLES, UPGRADES, UPGRADE_IDS, MAX_LEVEL, PARTS, PART_IDS, emptyLoadout } from "./vehicles.js";
 import { POINTS, RIVAL_NAMES, mulberry } from "./race.js";
 
 const Jo = (i, e) => e[Math.floor(i() * e.length)];
@@ -17,13 +17,13 @@ export const STORY = {
   win: "Hale\u2019s streak ends on the Grand Loop. The debt is paid, the hangar is yours, and the League wants you off-world next season.",
   lose: "The run ends here. Juno keeps the lights on, barely. The League takes new entries every tide.",
 };
-const EVENT_TITLES = {
+export const EVENT_TITLES = {
   race: "Circuit Heat",
   elimination: "Cull Heat",
   takedown: "Scrapyard Rules",
   timetrial: "Qualifying Lap",
 };
-function makeOption(rng, step, league = "open") {
+export function makeOption(rng, step, league = "open") {
   const n = league === "deep",
     final = step === 6,
     a = step < 1 ? ["race"] : step < 3 ? ["race", "race", "elimination", "timetrial"] : ["race", "race", "elimination", "takedown"],
@@ -106,7 +106,7 @@ export function newRun(seed, coop = false, league = "open", tier = "standard", c
 }
 function j2(i) {
   const e = emptyLoadout();
-  for (const t of ["engine", "thruster", "vanes"]) e[t] = Math.min(Gc, i);
+  for (const t of ["engine", "thruster", "vanes"]) e[t] = Math.min(MAX_LEVEL, i);
   return e;
 }
 export const V4 = (i) => i.wx || ["clear", "clear", "clear", "clear", "heat", "rain", "rain", "storm", "dusk", "dusk"][(i.seed >>> 3) % 10];
@@ -157,9 +157,9 @@ export function teamPlace(results, track, mode) {
   const n = results.filter((s) => s.human >= 0);
   return Math.min(...(mode === "timetrial" ? n.map((s) => trialPlace(track, s.bestLap)) : n.map((s) => s.place)));
 }
-function rollShop(run) {
+export function rollShop(run) {
   const e = mulberry(run.rngState + run.step * 977 + run.history.length * 31),
-    t = Ou.filter((s) => (run.loadout[s] || 0) < Gc)
+    t = UPGRADE_IDS.filter((s) => (run.loadout[s] || 0) < MAX_LEVEL)
       .sort(() => e() - 0.5)
       .slice(0, 3)
       .map((s) => ({
@@ -169,8 +169,7 @@ function rollShop(run) {
         desc: UPGRADES[s].desc,
         cost: UPGRADES[s].cost + (run.loadout[s] || 0) * 90,
       })),
-    n = lv
-      .filter((s) => !run.loadout.parts.includes(s))
+    n = PART_IDS.filter((s) => !run.loadout.parts.includes(s))
       .sort(() => e() - 0.5)
       .slice(0, 1)
       .map((s) => ({
@@ -185,7 +184,7 @@ function rollShop(run) {
 export function buy(run, item, loadout = run.loadout) {
   if (run.credits < item.cost) return false;
   if (item.kind === "upgrade") {
-    if ((loadout[item.id] || 0) >= Gc) return false;
+    if ((loadout[item.id] || 0) >= MAX_LEVEL) return false;
     loadout[item.id] = (loadout[item.id] || 0) + 1;
   } else {
     if (loadout.parts.includes(item.id)) return false;
@@ -475,7 +474,7 @@ export function standings(run) {
 export function tourOffers(run, player) {
   const t = mulberry(run.rngState + run.step * 53 + player * 7),
     n = run.loadouts[player];
-  return Ou.filter((s) => n[s] < Gc)
+  return UPGRADE_IDS.filter((s) => n[s] < MAX_LEVEL)
     .sort(() => t() - 0.5)
     .slice(0, 3)
     .map((s) => ({

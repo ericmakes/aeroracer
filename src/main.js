@@ -24,11 +24,11 @@ import "./menu.js";
 import "./save.js";
 import * as THREE from "three";
 import { NoToneMapping, SRGBColorSpace, WebGLRenderer } from "three";
-import { CIRCUITS, ec } from "./sim/track.js";
-import { CLASSES, N4, VEHICLES, Kr, ov, Ci, UPGRADES, Ou, PARTS, k0, $f, emptyLoadout, statsFor } from "./sim/vehicles.js";
+import { CIRCUITS, CIRCUIT_IDS } from "./sim/track.js";
+import { CLASSES, CLASS_IDS, VEHICLES, Kr, ov, Ci, UPGRADES, UPGRADE_IDS, PARTS, k0, $f, emptyLoadout, statsFor } from "./sim/vehicles.js";
 import { noInput, forwardSpeed, Ji, nc, uo, Qf, damage } from "./sim/physics.js";
 import { DIFFICULTY, makeAI } from "./sim/ai.js";
-import { MODES, nd, createRace, tick, advance } from "./sim/race.js";
+import { MODES, MODE_IDS, createRace, tick, advance } from "./sim/race.js";
 import {
   STORY,
   LEAGUES,
@@ -107,7 +107,7 @@ import {
 import { esc, Menu, initMenuPointer } from "./menu.js";
 import { kT, bt, store, LT, dh, PT } from "./save.js";
 
-const canvas = document.getElementById("gl");
+export const canvas = document.getElementById("gl");
 const zs = document.getElementById("hud");
 const rr = new WebGLRenderer({
   canvas,
@@ -118,11 +118,11 @@ const rr = new WebGLRenderer({
 rr.toneMapping = NoToneMapping;
 rr.outputColorSpace = SRGBColorSpace;
 let bs = 1;
-const gn = new URLSearchParams(location.search);
-const g0 = () => gn.get("q") || xe?.settings?.quality || (ju() ? "mobile" : "high");
+export const params = new URLSearchParams(location.search);
+const g0 = () => params.get("q") || xe?.settings?.quality || (ju() ? "mobile" : "high");
 let hc = false;
 function DT(i) {
-  if (hc || typeof xe > "u" || !xe || gn.has("shot")) return;
+  if (hc || typeof xe > "u" || !xe || params.has("shot")) return;
   hc = true;
   const e = !!(oe && oe.view && oe.view.views.length > 1),
     t = innerWidth + "x" + innerHeight + (e ? "x2b" : ""),
@@ -137,7 +137,7 @@ function Fd() {
   }),
     bt());
 }
-function resize() {
+export function resize() {
   const i = QUALITY[g0()] || QUALITY.high;
   (DT(i), rr.setPixelRatio(Math.min(devicePixelRatio || 1, i.ratio) * bs), rr.setSize(innerWidth, innerHeight, false), oe?.view?.resize());
 }
@@ -177,7 +177,7 @@ rS(() => {
   oe.remap || Menu.back();
 });
 let Bd = 0;
-function toast(i, e = 2600) {
+export function toast(i, e = 2600) {
   const t = document.getElementById("toast");
   ((t.textContent = i), t.classList.add("on"), clearTimeout(Bd), (Bd = setTimeout(() => t.classList.remove("on"), e)));
 }
@@ -222,7 +222,7 @@ addEventListener("gamepaddisconnected", (i) => {
 document.addEventListener("visibilitychange", () => {
   document.hidden && oe.state === "race" && pauseMenu();
 });
-function setRace(cfg, attract) {
+export function setRace(cfg, attract) {
   (oe.view && oe.view.dispose(),
     (oe.race = createRace(cfg)),
     (oe.cfg = cfg),
@@ -232,11 +232,11 @@ function setRace(cfg, attract) {
       split: xe.settings.split,
       shake: xe.settings.shake && !xe.settings.calm,
       calm: !!xe.settings.calm,
-      nofx: gn.has("nofx"),
+      nofx: params.has("nofx"),
       quality: g0(),
-      aa: gn.has("aa") ? Number(gn.get("aa")) : gn.has("shot") ? 4 : (xe.settings.aa ?? 2),
+      aa: params.has("aa") ? Number(params.get("aa")) : params.has("shot") ? 4 : (xe.settings.aa ?? 2),
     })),
-    !attract && !gn.has("shot") && oe.view.views.length > 1 != !!oe.wasTwo && ((oe.wasTwo = oe.view.views.length > 1), (hc = false), (it.kx = 0), resize()),
+    !attract && !params.has("shot") && oe.view.views.length > 1 != !!oe.wasTwo && ((oe.wasTwo = oe.view.views.length > 1), (hc = false), (it.kx = 0), resize()),
     (oe.train = null),
     ui.classList.remove("on"),
     (oe.overT = 0),
@@ -251,13 +251,13 @@ function setRace(cfg, attract) {
     (oe.hitStop = 0),
     (oe.slowmo = 0));
 }
-function startAttract() {
+export function startAttract() {
   (stopEngines(),
     setRain(0),
     setSlow(false),
     setRace(
       {
-        circuit: ec[Math.floor(Math.random() * 3)],
+        circuit: CIRCUIT_IDS[Math.floor(Math.random() * 3)],
         mode: "race",
         laps: 9,
         difficulty: "hard",
@@ -328,7 +328,7 @@ function BT(i) {
     i
   );
 }
-function launch(cfg, onDone) {
+export function launch(cfg, onDone) {
   (BT(cfg),
     cfg.dangers === void 0 && (cfg.dangers = xe.settings.dangers !== false && !cfg.training),
     (cfg.humans || []).length === 2 && !cfg.training && ((oe.gridFlip = !oe.gridFlip), (cfg.gridFlip = oe.gridFlip)));
@@ -439,9 +439,9 @@ function Kn(i) {
   (startAttract(), Menu.reset(null), xe.settings.music !== false && ar("menu"), i());
 }
 const Gs = ["Player 1", "Player 2"];
-const circuitLabel = (o) => `${CIRCUITS[o.circuit].name}${o.reverse ? " (Reverse)" : ""}`;
+export const circuitLabel = (o) => `${CIRCUITS[o.circuit].name}${o.reverse ? " (Reverse)" : ""}`;
 const Lt = (i, e, t) => i[(i.indexOf(e) + t + i.length) % i.length];
-function statBars(i, loadout) {
+export function statBars(i, loadout) {
   const t = statsFor(i, loadout || emptyLoadout()),
     n = Ci(i),
     s = CLASSES[n.cls],
@@ -455,12 +455,12 @@ function statBars(i, loadout) {
     a("Underwater", t.deepMul, 0.6, 1.08)
   );
 }
-function loadoutLine(l) {
-  const e = Ou.filter((n) => l[n] > 0).map((n) => `${UPGRADES[n].name} ${l[n]}`),
+export function loadoutLine(l) {
+  const e = UPGRADE_IDS.filter((n) => l[n] > 0).map((n) => `${UPGRADES[n].name} ${l[n]}`),
     t = (l.parts || []).map((n) => PARTS[n].name);
   return [...e, ...t].join(" \xB7 ") || "Stock";
 }
-function resultsTable(race) {
+export function resultsTable(race) {
   const e = race.mode,
     t =
       e === "takedown"
@@ -475,7 +475,7 @@ function resultsTable(race) {
     n += `<tr class="${s.human === 0 ? "me" : s.human === 1 ? "me2" : ""}"><td>${ord(s.place)}</td><td>${esc(s.name)}</td><td>${esc(Ci(s.vehicle).name)}</td><td>${t[1](s)}</td><td>${fmtT(s.bestLap)}</td><td>${s.takedowns}</td></tr>`;
   return n + "</table>";
 }
-function noteBests(race) {
+export function noteBests(race) {
   let e = false;
   for (const t of race.results)
     t.human >= 0 &&
@@ -493,7 +493,7 @@ function noteBests(race) {
         bt()));
   return e;
 }
-function vehicleSelect(opts, done, onBack) {
+export function vehicleSelect(opts, done, onBack) {
   if (opts.players === 2) return OT(opts, done, onBack);
   const n = VEHICLES.filter((o) => (!opts.classLock || o.cls === opts.classLock) && (xe.unlocked.includes(o.id) || (o.custom && o.id !== "scanpreview"))),
     s = Array.from(
@@ -660,7 +660,7 @@ function GT(i) {
   } else e.goT = 0;
   t && Menu.active && Menu.render();
 }
-function titleScreen() {
+export function titleScreen() {
   Menu.reset({
     logo: "Aero<span>racer</span><small>Aeroracer League \xB7 Orren Shoals</small>",
     body: () => (
@@ -700,7 +700,7 @@ function HT() {
     },
   });
 }
-function onGo() {
+export function onGo() {
   ((xe.trained = true),
     bt(),
     launch(
@@ -820,7 +820,7 @@ function VT(i, e, t, n) {
                         g("wall", "WALLS AND BUOYS SCRAPE HULL \xB7 STAY IN THE LANE");
   }
 }
-function mainMenu() {
+export function mainMenu() {
   const i = {
     league: "Seven-event run to the Championship. Pick your route, bank credits, buy upgrades between heats. One or two players as a team.",
     scen: "Short curated tours with a fixed pilot and machine. Three events each.",
@@ -868,8 +868,8 @@ const Le = {
   tod: "random",
   wildlife: true,
 };
-function arcadeMenu() {
-  const i = [null, ...N4];
+export function arcadeMenu() {
+  const i = [null, ...CLASS_IDS];
   Menu.open({
     kicker: "Arcade",
     title: "Event setup",
@@ -879,10 +879,10 @@ function arcadeMenu() {
         sub: MODES[Le.mode].desc,
         value: MODES[Le.mode].name,
         onLeft: () => {
-          Le.mode = Lt(nd, Le.mode, -1);
+          Le.mode = Lt(MODE_IDS, Le.mode, -1);
         },
         onRight: () => {
-          Le.mode = Lt(nd, Le.mode, 1);
+          Le.mode = Lt(MODE_IDS, Le.mode, 1);
         },
       },
       {
@@ -892,10 +892,10 @@ function arcadeMenu() {
           (xe.best[Le.circuit + (Le.reverse ? ":r" : "")] ? ` Best lap ${fmtT(xe.best[Le.circuit + (Le.reverse ? ":r" : "")])}.` : ""),
         value: CIRCUITS[Le.circuit].name,
         onLeft: () => {
-          ((Le.circuit = Lt(ec, Le.circuit, -1)), (Le.laps = CIRCUITS[Le.circuit].laps));
+          ((Le.circuit = Lt(CIRCUIT_IDS, Le.circuit, -1)), (Le.laps = CIRCUITS[Le.circuit].laps));
         },
         onRight: () => {
-          ((Le.circuit = Lt(ec, Le.circuit, 1)), (Le.laps = CIRCUITS[Le.circuit].laps));
+          ((Le.circuit = Lt(CIRCUIT_IDS, Le.circuit, 1)), (Le.laps = CIRCUITS[Le.circuit].laps));
         },
       },
       {
@@ -1052,7 +1052,7 @@ function arcadeMenu() {
     ],
   });
 }
-function arcadeDone(race) {
+export function arcadeDone(race) {
   const e = noteBests(race);
   let t = "";
   if (race.cfg.team && race.humans.length === 2) t = `<b>Team result: ${ord(teamPlace(race.results, race.track, race.mode))}</b><br>`;
@@ -1102,7 +1102,7 @@ const Ut = {
   core: "standard",
 };
 let Gd = false;
-function leagueMenu() {
+export function leagueMenu() {
   (Gd || ((Gd = true), !xe.run && !(xe.marks > 0) && (Ut.tier = "relaxed")),
     Menu.open({
       kicker: "League Run",
@@ -1177,7 +1177,7 @@ function leagueMenu() {
       ],
     }));
 }
-function optionLine(o) {
+export function optionLine(o) {
   const e = [
     circuitLabel(o),
     MODES[o.mode].name,
@@ -1239,7 +1239,7 @@ function hub() {
     },
   });
 }
-function shop(after) {
+export function shop(after) {
   const e = xe.run;
   Menu.open({
     kicker: "Parts shop",
@@ -1267,7 +1267,7 @@ function shop(after) {
     },
   });
 }
-function leagueDone(race, opt) {
+export function leagueDone(race, opt) {
   const t = xe.run;
   noteBests(race);
   const n = applyResult(t, opt, race.results, race.track);
@@ -1338,7 +1338,7 @@ function leagueDone(race, opt) {
   });
 }
 let aa = 1;
-function scenarioMenu() {
+export function scenarioMenu() {
   Menu.open({
     kicker: "Scenarios",
     title: "Pick a story",
@@ -1368,7 +1368,7 @@ function scenarioMenu() {
     },
   });
 }
-function scenarioStep(run, sc) {
+export function scenarioStep(run, sc) {
   const t = run.nodes[run.step][0];
   Menu.reset({
     kicker: `${sc.name} \xB7 Event ${run.step + 1} of ${run.nodes.length}`,
@@ -1448,7 +1448,7 @@ function scenarioStep(run, sc) {
     onBack: () => Kn(mainMenu),
   });
 }
-function tourMenu() {
+export function tourMenu() {
   vehicleSelect(
     {
       players: 2,
@@ -1462,7 +1462,7 @@ function tourMenu() {
     },
   );
 }
-function tourRound(run) {
+export function tourRound(run) {
   const e = run.nodes[run.step][0];
   Menu.reset({
     kicker: `Versus Tour \xB7 Round ${run.step + 1} of ${run.nodes.length}`,
@@ -1524,7 +1524,7 @@ function tourRound(run) {
     onBack: () => Kn(mainMenu),
   });
 }
-function standingsHtml(run) {
+export function standingsHtml(run) {
   const e = standings(run);
   return e.length
     ? '<br><table class="res"><tr><th>STANDINGS</th><th>PTS</th></tr>' +
@@ -1534,7 +1534,7 @@ function standingsHtml(run) {
         "</table>"
     : "";
 }
-function tourPick(run, seat) {
+export function tourPick(run, seat) {
   const t = tourOffers(run, seat),
     n = () => (seat === 0 ? tourPick(run, 1) : tourRound(run));
   if (!t.length) return n();
@@ -1621,7 +1621,7 @@ function $T() {
   const onBack = () => {
       (oe.view.setShowcase(null), bp("scanpreview"), (Ur.onchange = null), Menu.pop());
     },
-    s = [null, ...N4],
+    s = [null, ...CLASS_IDS],
     a = {
       kicker: "Garage \xB7 Scan an object",
       title: () => (i.out ? i.name : "Photograph anything"),
@@ -1748,7 +1748,7 @@ function ZT() {
     },
   });
 }
-function garage() {
+export function garage() {
   let i = VEHICLES[0].id;
   Menu.open({
     kicker: "Garage",
@@ -1827,7 +1827,7 @@ function garage() {
     },
   });
 }
-function body() {
+export function body() {
   return (
     '<div class="keys"><span class="th">ACTION</span><span class="th">PAD</span><span class="th">KEYS (P1 \xB7 P2)</span>' +
     [
@@ -2049,7 +2049,7 @@ function QT() {
     ],
   });
 }
-function remap(i) {
+export function remap(i) {
   const e = pads()[i];
   if (!e) return;
   const steps = [["steer", "Push the steering stick RIGHT"], ...ACTIONS.map((n) => [n[0], `Press: ${n[1]}`])];
@@ -2073,7 +2073,7 @@ function remap(i) {
       onGo: () => {},
     }));
 }
-function remapTick(dt) {
+export function remapTick(dt) {
   const e = oe.remap,
     t = pads().find((a) => a.index === e.index);
   if (!t) {
@@ -2099,7 +2099,7 @@ function remapTick(dt) {
       (e.wait = 0.45),
       e.step >= e.steps.length ? (MS(t, e.map), (oe.remap = null), Menu.pop(), toast("Pad mapping saved")) : Menu.render()));
 }
-function pauseMenu(i = null) {
+export function pauseMenu(i = null) {
   if (oe.state !== "race" || oe.race.over) return;
   ((oe.state = "paused"), zs.classList.add("off"), ui.classList.remove("on"), stopEngines(), stopMusic(), armMenu(oe.now || 0, 0.2));
   const e = oe.locks
@@ -2150,7 +2150,7 @@ function pauseMenu(i = null) {
     onBack: resume,
   });
 }
-function resume() {
+export function resume() {
   (Menu.reset(null),
     zs.classList.remove("off"),
     (oe.state = "race"),
@@ -2295,7 +2295,7 @@ function Gp(dt, nowS) {
   }
   oe.noRender || oe.view.render();
 }
-function feedback(race, devs, nowS) {
+export function feedback(race, devs, nowS) {
   (oe.view && oe.view.thunder && ((oe.view.thunder = false), setTimeout(() => sfx.thunder(), 300 + Math.random() * 900)),
     ST(race.humans.some((n) => n.zone === "deep")));
   {
@@ -2522,7 +2522,7 @@ function feedback(race, devs, nowS) {
   );
   for (const n of race.racers) n.fev.length = 0;
 }
-function poseShot(spec) {
+export function poseShot(spec) {
   const [e, t, n, s, a] = spec.split(","),
     r = Number(s || 1),
     humans = Array.from(
@@ -2541,13 +2541,13 @@ function poseShot(spec) {
       mode: l ? "race" : a || "race",
       laps: 3,
       difficulty: "hard",
-      seed: Number(gn.get("seed") || 4242),
-      fieldSize: Number(gn.get("field") || 8),
+      seed: Number(params.get("seed") || 4242),
+      fieldSize: Number(params.get("field") || 8),
       humans,
       autopilot: true,
-      weather: gn.get("wx") || "clear",
-      tod: gn.get("tod") || "afternoon",
-      dangers: gn.has("dangers"),
+      weather: params.get("wx") || "clear",
+      tod: params.get("tod") || "afternoon",
+      dangers: params.has("dangers"),
       seed2: 0,
     },
     false,
@@ -2583,11 +2583,11 @@ function poseShot(spec) {
     (advance(c, 1 / 60, []), oe.view.update(1 / 60));
     for (const m of c.racers) m.fev.length = 0;
   }
-  if (gn.get("boom")) {
+  if (params.get("boom")) {
     const d = c.humans[0];
     ((d.invuln = 0),
       (d.vt = Math.max(d.vt, 70)),
-      gn.get("blown")
+      params.get("blown")
         ? (d.heat = 1.01)
         : (damage(d, 9999, c.time, -1),
           d.fev.push({
@@ -2596,7 +2596,7 @@ function poseShot(spec) {
             by: -1,
           }),
           (d.events.length = 0)));
-    for (let m = 0; m < Number(gn.get("boom")); m++) {
+    for (let m = 0; m < Number(params.get("boom")); m++) {
       (advance(c, 1 / 240, []), oe.view.update(1 / 240, false, 1 / 60));
       for (const b of c.racers) b.fev.length = 0;
     }
@@ -2614,11 +2614,11 @@ function poseShot(spec) {
   }
   ((oe.state = "shot"), oe.view.render(), (oe.frozen = true), (window.__shotReady = true));
 }
-function autopilot() {
+export function autopilot() {
   oe.race.cfg.autopilot = true;
   for (const i of oe.race.humans) i.ai ||= makeAI("hard", Math.random, 0);
 }
-function fast(seconds) {
+export function fast(seconds) {
   let e = 0;
   for (; !oe.race.over && e++ < seconds * 120;) tick(oe.race, []);
   for (const t of oe.race.racers) t.fev.length = 0;
@@ -2698,9 +2698,9 @@ window.__tb = {
 await f_();
 await Sw();
 await preloadCreatures();
-gn.has("nomesh") || (await preloadMeshes());
-(Kr.some((i) => xe.unlocked.includes(i)) || gn.has("shot")) && (await tp());
+params.has("nomesh") || (await preloadMeshes());
+(Kr.some((i) => xe.unlocked.includes(i)) || params.has("shot")) && (await tp());
 await nS();
 document.getElementById("boot")?.remove();
 startAttract();
-gn.get("shot") ? poseShot(gn.get("shot")) : (titleScreen(), requestAnimationFrame(Op));
+params.get("shot") ? poseShot(params.get("shot")) : (titleScreen(), requestAnimationFrame(Op));

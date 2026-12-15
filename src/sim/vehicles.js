@@ -75,7 +75,7 @@ export const CLASSES = {
     skimMul: 1.02,
   },
 };
-export const N4 = Object.keys(CLASSES);
+export const CLASS_IDS = Object.keys(CLASSES);
 export const VEHICLES = [
   {
     id: "kestrel",
@@ -479,8 +479,8 @@ export const UPGRADES = {
     cost: 220,
   },
 };
-export const Ou = Object.keys(UPGRADES);
-export const Gc = 4;
+export const UPGRADE_IDS = Object.keys(UPGRADES);
+export const MAX_LEVEL = 4;
 export const PARTS = {
   gills: {
     name: "Gill Vents",
@@ -513,7 +513,7 @@ export const PARTS = {
     cost: 450,
   },
 };
-export const lv = Object.keys(PARTS);
+export const PART_IDS = Object.keys(PARTS);
 export const k0 = {
   standard: {
     name: "Standard",

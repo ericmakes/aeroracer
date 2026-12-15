@@ -26,7 +26,7 @@ export const MODES = {
     desc: "Empty course. Best single lap counts.",
   },
 };
-export const nd = Object.keys(MODES);
+export const MODE_IDS = Object.keys(MODES);
 export const POINTS = [25, 18, 15, 12, 10, 8, 6, 4];
 export const RIVAL_NAMES = [
   "Sael Varrow",
@@ -164,7 +164,7 @@ export function createRace(cfg) {
   for (const u of racers) u.wx = h.weather;
   return (cfg.dangers === true && mode !== "timetrial" && (h.dangers = xv(track, cfg.seed || 1, cfg, h.creatures)), rank(h), h);
 }
-function rank(race) {
+export function rank(race) {
   const { mode } = race,
     t = race.racers.slice();
   (mode === "takedown"
@@ -321,7 +321,7 @@ export function tick(race, inputs) {
     race.time > 900 && (l = true),
     l && finish(race));
 }
-function finish(race) {
+export function finish(race) {
   ((race.state = "done"), (race.over = true), rank(race));
   const e = race.track.length,
     t = (s) => {

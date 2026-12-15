@@ -76,7 +76,7 @@ import LM from "../assets/lo_twinjet.glb?url";
 import PM from "../assets/lo_wisp.glb?url";
 import bd from "../assets/rider.glb?url";
 
-const MESH = {
+export const MESH = {
   bike: {
     url,
     lo: wM,
@@ -990,7 +990,7 @@ function GM(i, e) {
   return n;
 }
 const eh = /* @__PURE__ */ new Map();
-function tintedMaterial(tpl, v) {
+export function tintedMaterial(tpl, v) {
   if (eh.has(v.id)) return eh.get(v.id);
   const t = tpl.material.clone(),
     n = {
@@ -1024,7 +1024,7 @@ uniform vec3 uTrim;`,
     t
   );
 }
-function meshVehicle(v, glows) {
+export function meshVehicle(v, glows) {
   const t = oc.get(v.id) || oc.get(v.cls);
   if (!t) return null;
   const n = new Group(),
@@ -1053,8 +1053,8 @@ function meshVehicle(v, glows) {
 }
 const Ei = Math.PI * 2;
 const cr = (p0, p1, p2, p3, t) => 0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t * t * t);
-const KEYS = ["z", "w", "ht", "hb", "y", "x", "e"];
-function loft(sections, { n: e = 28, sub = 6, capTail = true, capNose = true } = {}) {
+export const KEYS = ["z", "w", "ht", "hb", "y", "x", "e"];
+export function loft(sections, { n: e = 28, sub = 6, capTail = true, capNose = true } = {}) {
   const a = sections.map((g) => ({
       y: 0,
       x: 0,
@@ -1163,7 +1163,7 @@ function xd(i, e = true) {
 }
 let tl = null;
 let th = null;
-function panelMaps() {
+export function panelMaps() {
   if (tl) return [tl, th];
   const i = 512,
     e = document.createElement("canvas");
@@ -1216,7 +1216,7 @@ function panelMaps() {
   const h = document.createElement("canvas");
   return ((h.width = h.height = i), h.getContext("2d").putImageData(o, 0, 0), (tl = xd(c, false)), (th = xd(h, false)), [tl, th]);
 }
-function metal(color = 2830134, roughness = 0.42) {
+export function metal(color = 2830134, roughness = 0.42) {
   const [normalMap, roughnessMap] = panelMaps();
   return new MeshStandardMaterial({
     color,
@@ -1293,7 +1293,7 @@ function Vc(i) {
   }
   return ih.get(e);
 }
-function buildWater() {
+export function buildWater() {
   return new ShaderMaterial({
     uniforms: {
       uTime,
@@ -1354,7 +1354,7 @@ function buildWater() {
     toneMapped: false,
   });
 }
-function engine(parent, mat, t, len, x, y, z, glows, petals = 10) {
+export function engine(parent, mat, t, len, x, y, z, glows, petals = 10) {
   const c = [
       [t * 0.72, 0],
       [t * 0.9, len * 0.12],
@@ -1396,11 +1396,11 @@ function engine(parent, mat, t, len, x, y, z, glows, petals = 10) {
     }));
 }
 const Zn = /* @__PURE__ */ new Map();
-function hullGeo(key, f, min, max, paintFn, h = 0.05) {
+export function hullGeo(key, f, min, max, paintFn, h = 0.05) {
   const r = key + ":" + paintFn.id;
   return (Zn.has(r) || Zn.set(r, polygonise(f, min, max, h, paintFn)), Zn.get(r));
 }
-function scheme(i, { spine = 0.13, noseZ = 9, tailZ = -9, cavity = () => false, band = null }) {
+export function scheme(i, { spine = 0.13, noseZ = 9, tailZ = -9, cavity = () => false, band = null }) {
   const r = new Color(i.color),
     o = new Color(i.trim),
     l = r.clone().multiplyScalar(0.3),
@@ -1425,7 +1425,7 @@ function scheme(i, { spine = 0.13, noseZ = 9, tailZ = -9, cavity = () => false, 
     };
   return ((d.id = i.id), d);
 }
-function hullMat() {
+export function hullMat() {
   const [normalMap, roughnessMap] = panelMaps();
   return new MeshPhysicalMaterial({
     vertexColors: true,
@@ -1440,13 +1440,13 @@ function hullMat() {
   });
 }
 const YM = (i, e) => e - i;
-const suitMat = () =>
+export const suitMat = () =>
   new MeshStandardMaterial({
     color: 1711395,
     roughness: 0.7,
     metalness: 0.15,
   });
-function helmet(i, e, t, n, s = 0, color = 15526628) {
+export function helmet(i, e, t, n, s = 0, color = 15526628) {
   (Ke(
     i,
     new SphereGeometry(0.17, 20, 16),
@@ -1571,7 +1571,7 @@ function ap(i, e, t, n, s, color) {
   }
   return r;
 }
-function bike(v, glows) {
+export function bike(v, glows) {
   const t = new Group(),
     n = metal(),
     s = metal(v.trim, 0.35),
@@ -1645,7 +1645,7 @@ function bike(v, glows) {
     t
   );
 }
-function cruiser(v, glows) {
+export function cruiser(v, glows) {
   const t = new Group(),
     n = metal(),
     s = metal(v.trim, 0.3),
@@ -1736,7 +1736,7 @@ function cruiser(v, glows) {
     t
   );
 }
-function twinjet(v, glows) {
+export function twinjet(v, glows) {
   const t = new Group(),
     n = metal(),
     s = metal(v.trim, 0.3),
@@ -1818,7 +1818,7 @@ function twinjet(v, glows) {
     t
   );
 }
-function amphib(v, glows) {
+export function amphib(v, glows) {
   const t = new Group(),
     n = metal();
   metal(v.trim, 0.3);
@@ -2051,7 +2051,7 @@ function QM(i, e) {
   }
   return a;
 }
-function blobShadow(w, len) {
+export function blobShadow(w, len) {
   if (!sh) {
     const n = document.createElement("canvas");
     n.width = n.height = 64;

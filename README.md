@@ -11,6 +11,6 @@ A browser racer for desktop and phone. Play: https://aeroracer.netlify.app
 
 ## State of the source
 
-`src/` is split into 23 modules in the original layout (`sim/`, `render/`, `audio.js`, `input.js`, `menu.js`, `save.js`, `scan.js`, `main.js`). About 600 names are restored; the rest are still machine-shortened, and there are no comments. It builds a game identical to the published one (`tools/recovery/canon.mjs` compares builds). Tests are still to be rebuilt.
+`src/` is split into 23 modules in the original layout (`sim/`, `render/`, `audio.js`, `input.js`, `menu.js`, `save.js`, `scan.js`, `main.js`). About 600 names are restored; the rest are still machine-shortened, and there are no comments. It builds a game identical to the published one (`tools/recovery/canon.mjs` compares builds). `npm run gate` runs the rebuilt rules test (1169 checks; 5 November checks are retired until rewritten). The browser flow test and the danger harnesses are still to be rebuilt.
 
 Asset licences and credits are listed in the game under Options > Credits.

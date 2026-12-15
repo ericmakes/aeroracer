@@ -7,7 +7,7 @@ import { Pass, FullScreenQuad } from "three/examples/jsm/postprocessing/Pass.js"
 
 const G_ = new Scene();
 const H_ = new Camera();
-class ViewsPass extends Pass {
+export class ViewsPass extends Pass {
   constructor(draw) {
     (super(), (this.draw = draw), (this.needsSwap = false));
   }
@@ -36,7 +36,7 @@ class ViewsPass extends Pass {
     }
   }
 }
-const GRADE = {
+export const GRADE = {
   uniforms: {
     tDiffuse: {
       value: null,
@@ -132,7 +132,7 @@ const GRADE = {
       gl_FragColor = vec4(col, 1.0);
     }`,
 };
-class GradePass extends Pass {
+export class GradePass extends Pass {
   constructor() {
     (super(),
       (this.material = new ShaderMaterial({

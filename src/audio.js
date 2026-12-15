@@ -246,7 +246,7 @@ const Ds = (i, e = 0) => {
 export function Yh(i) {
   ((Sp = i), ys && (ys.gain.value = i));
 }
-function makeEngine(pan) {
+export function makeEngine(pan) {
   const e = ve.createOscillator(),
     t = ve.createOscillator(),
     n = ve.createBiquadFilter(),
@@ -440,7 +440,7 @@ export function setEngine(i, e, t, n, s, a, r = 0, o = 0) {
     l.nf.frequency.setTargetAtTime(s ? 320 : 700 + e * 14, c, 0.1),
     l.ng.gain.setTargetAtTime(a ? Math.min(0.2, e * 11e-4 + n * 0.07) : 0, c, 0.1));
 }
-function tone(freq, dur, type = "sine", vol = 0.2, slide = 0) {
+export function tone(freq, dur, type = "sine", vol = 0.2, slide = 0) {
   if (!ve) return;
   const a = ve.createOscillator(),
     r = ve.createGain(),
@@ -455,7 +455,7 @@ function tone(freq, dur, type = "sine", vol = 0.2, slide = 0) {
     a.start(o),
     a.stop(o + dur + 0.02));
 }
-function burst(i, e, t, n = 0, s = "lowpass", a = 60, r = 0) {
+export function burst(i, e, t, n = 0, s = "lowpass", a = 60, r = 0) {
   if (!ve) return;
   const o = ve.createBufferSource(),
     l = ve.createBiquadFilter(),
@@ -848,7 +848,7 @@ export function ST(i) {
 }
 let ct = null;
 const zr = (i) => 73.42 * Math.pow(2, i / 12);
-const PROG = [
+export const PROG = [
   [0, 3, 7, 10],
   [-4, 0, 3, 7],
   [-2, 2, 5, 9],
@@ -889,7 +889,7 @@ export function ar(kind = "race") {
     } catch {}
   startMusic(kind);
 }
-function startMusic(kind) {
+export function startMusic(kind) {
   if (!ve) return;
   const bus = ve.createGain(),
     t = ve.createBiquadFilter();
@@ -933,7 +933,7 @@ export function setMusic(i, e, t = null) {
       ? ct.bus.gain.setTargetAtTime(ct.kind === "menu" ? 0.5 : (0.36 + e * 0.12) * n, ve.currentTime, t ? 1.2 : 0.4)
       : ct.kind !== "menu" && ct.bus.gain.setTargetAtTime(0.24 * n, ve.currentTime, t ? 1.2 : 0.4));
 }
-function voice(type, f, t, dur, vol, cut, slide = 0) {
+export function voice(type, f, t, dur, vol, cut, slide = 0) {
   const o = ve.createOscillator(),
     l = ve.createGain(),
     c = ve.createBiquadFilter();
@@ -967,7 +967,7 @@ function hat(i, vol, dur = 0.04) {
     n.start(i, Math.random()),
     n.stop(i + dur + 0.02));
 }
-function schedule() {
+export function schedule() {
   if (!ct || !ve) return;
   const i = 60 / ct.bpm / 4;
   for (; ct.next < ve.currentTime + 0.18;) {
