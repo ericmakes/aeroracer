@@ -1,0 +1,28 @@
+<!doctype html><body style="margin:0;background:#333"><canvas id=c width=1600 height=800></canvas>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+const P = new URLSearchParams(location.search), id = P.get('m'), len = Number(P.get('len') || 0), nose = Number(P.get('nose') || -1);
+const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true });
+r.setScissorTest(true); const sc = new THREE.Scene(); sc.background = new THREE.Color(0x444444);
+sc.add(new THREE.HemisphereLight(0xffffff, 0x666666, 3)); const dl = new THREE.DirectionalLight(0xffffff, 2); dl.position.set(1, 2, 1); sc.add(dl);
+new GLTFLoader().load('/src/assets/' + id + '.glb', g => {
+  let mesh; g.scene.traverse(o => { if (o.isMesh && !mesh) mesh = o; });
+  const G = mesh.geometry; G.computeBoundingBox(); let b = G.boundingBox, c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3());
+  G.translate(-c.x, -c.y, -c.z); const k = len ? len / s.x : 1; G.scale(k, k, k); if (nose > 0) G.rotateY(Math.PI); sc.add(mesh);
+  window.__size = [s.x * k, s.y * k, s.z * k];
+  if (len) {   // 1.8 m pilot, seated: torso+head 0.95 m, shoulders 0.48 m, legs forward 0.9 m. Drawn in magenta, placed by ?px,py (metres from centre)
+    const mm = new THREE.MeshBasicMaterial({ color: 0xff00ff, transparent: true, opacity: 0.75, depthTest: false });
+    const px = Number(P.get('px') || 0), py = Number(P.get('py') || 0), grp = new THREE.Group();
+    const add = (w, h, d, x, y) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mm); m.position.set(x, y, 0); m.renderOrder = 9; grp.add(m); };
+    add(0.28, 0.62, 0.48, 0, 0.31); add(0.24, 0.26, 0.2, 0, 0.78); add(0.9, 0.2, 0.4, -0.45, 0.1);
+    grp.position.set(px, py, 0); sc.add(grp);
+    const gr = new THREE.GridHelper(10, 10, 0x888888, 0x666666); gr.rotation.x = Math.PI / 2; gr.position.z = -3; sc.add(gr);
+  }
+  const R = len ? 3.6 : Math.max(s.x, s.y, s.z) * 0.6;
+  const views = [[0, 5, 0, 0, 0, -1, 0], [0, 0, 5, 0, 1, 0, 800]];
+  views.forEach((v, i) => { const cam = new THREE.OrthographicCamera(-R, R, R / 2, -R / 2, 0.1, 20); cam.position.set(v[0], v[1], v[2]); cam.up.set(v[3], v[4], v[5]); cam.lookAt(0, 0, 0);
+    r.setViewport(i * 800, 200, 800, 400); r.setScissor(i * 800, 200, 800, 400); r.render(sc, cam); });
+  window.__done = true;
+});
+</script></body>

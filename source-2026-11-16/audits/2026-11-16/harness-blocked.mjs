@@ -1,0 +1,18 @@
+import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
+const b = await chromium.launch({ executablePath:'/usr/bin/google-chrome', args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--no-sandbox','--allow-file-access-from-files'] });
+const p = await b.newPage({ viewport:{width:960,height:540} }); const errs=[]; p.on('pageerror',e=>errs.push(String(e)));
+await p.addInitScript(()=>{ navigator.getGamepads = () => { throw new DOMException('gamepad disallowed by permissions policy','SecurityError'); }; });
+await p.goto('file:///home/claude/tidebreak/dist/index.html');
+await p.waitForFunction(()=>window.__tb && document.querySelector('#menu .logo'),null,{timeout:120000});
+await p.evaluate(()=>{ __tb.G.noRender = true; });
+const K = async k => { await p.keyboard.press(k); await p.waitForTimeout(150); };
+await K('Enter'); await K('ArrowDown'); await K('ArrowDown'); await K('Enter');
+const t1 = await p.evaluate(()=>document.querySelector('#menu .title')?.textContent);
+for (let i=0;i<8;i++) await K('ArrowDown'); await K('Enter'); for (let i=0;i<3;i++) await K('ArrowDown'); await K('Enter');
+await p.waitForTimeout(600);
+const st = await p.evaluate(()=>__tb.G.state);
+await p.evaluate(()=>{ __tb.G.race.countdown = 0.01; });
+await p.keyboard.down('KeyW'); await p.waitForTimeout(2500); await p.keyboard.up('KeyW');
+const v = await p.evaluate(()=>__tb.G.race.humans[0].vt);
+console.log('setup title:',t1,'| state:',st,'| speed after holding W:',v.toFixed(1),'| page errors:',errs.length, errs[0]||'');
+await b.close();

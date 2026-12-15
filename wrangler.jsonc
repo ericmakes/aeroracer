@@ -1,0 +1,6 @@
+{
+  // Cloudflare publishes the built game in ./site as static files.
+  "name": "aeroracer",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./site" }
+}
