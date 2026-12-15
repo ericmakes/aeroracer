@@ -11,6 +11,6 @@ A browser racer for desktop and phone. Play: https://aeroracer.netlify.app
 
 ## State of the source
 
-`src/game.js` is one file with machine-shortened names and no comments. It builds a game identical to the published one. Splitting it back into files and restoring names and tests is in progress.
+`src/` is split into 23 modules in the original layout (`sim/`, `render/`, `audio.js`, `input.js`, `menu.js`, `save.js`, `scan.js`, `main.js`). About 600 names are restored; the rest are still machine-shortened, and there are no comments. It builds a game identical to the published one (`tools/recovery/canon.mjs` compares builds). Tests are still to be rebuilt.
 
 Asset licences and credits are listed in the game under Options > Credits.
